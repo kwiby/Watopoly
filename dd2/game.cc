@@ -21,16 +21,21 @@ export class Game {
     unique_ptr<Bank> bank;
     unique_ptr<TimsCupPool> timsCupPool;
 
-    vector<unique_ptr<Player>> players; // Owns all players.
+    vector<unique_ptr<Player>> players; // Owns all players (MUST be 2 - 6 players).
     Player* curPlayer; // Does NOT own the current player.
 
-    int doublesCount; // Keeps track of # of consecutive doubles rolled for current player.
+    int doublesCount; // Keeps track of the # of consecutive doubles rolled for the current player.
+    int lastRow; // The value of the last roll by a player (0 => not set yet).
 
     public:
         // Basic Constructor
         explicit Game(const Config& config);
 
-        // Game Flow Management
+        // Game State Methods
+        int getLastRoll() const;
+        bool isGameOver() const;
+
+        // Game Flow Methods
         void run();
         void nextTurn();
 
@@ -42,8 +47,4 @@ export class Game {
         void handleBankruptcy(Player& player, Payee& payee);
         void transferAssets(Player& player, Payee& payee);
         void charge(Player& player, Payee& payee, int amount);
-
-        // Game State Methods
-        int lastRoll() const;
-        bool isGameOver() const;
 };
