@@ -11,10 +11,14 @@ import payee;
 
 import <memory>;
 import <vector>;
+import <random>;
 
 using namespace std;
 
 export class Game {
+    Config config;
+    default_random_engine rng;
+
     unique_ptr<CommandInterpreter> cmdInterp;
     unique_ptr<Board> board;
     unique_ptr<Dice> dice;

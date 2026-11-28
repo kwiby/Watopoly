@@ -27,9 +27,9 @@ export class Player : public Payee {
         Player(const string& name, char piece);
 
         // Financial Methods
-        void receive(int amount) override; // Adds money to the player's balance. 
+        void receive(int amount) override; // Adds money to the player's balance.
         void pay(int amount); // Removes money from the player's balance.
-        int getNetWorth() const; // Gets sum of cash, value of properties, and value of improvements.
+        int getNetWorth() const; // Gets sum of money, value of properties, and value of improvements.
 
         // Tims Cup Methods
         void addTimsCup(); // Can only add 1 at a time.
@@ -43,7 +43,7 @@ export class Player : public Payee {
         const vector<Property*>& getProperties() const;
         const string& getName() const;
         char getPiece() const;
-        int getMoney() const; // Gets only the amount of cash the player has.
+        int getMoney() const; // Gets only the amount of money the player has.
         int getPos() const;
         bool getIsInTims() const;
         int getNumTurnsInTims() const;
