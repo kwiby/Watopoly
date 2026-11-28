@@ -1,0 +1,49 @@
+export module game;
+
+import config;
+import command_interpreter;
+import board;
+import dice;
+import bank;
+import tims_cup_pool;
+import player;
+import payee;
+
+import <memory>;
+import <vector>;
+
+using namespace std;
+
+export class Game {
+    unique_ptr<CommandInterpreter> cmdInterp;
+    unique_ptr<Board> board;
+    unique_ptr<Dice> dice;
+    unique_ptr<Bank> bank;
+    unique_ptr<TimsCupPool> timsCupPool;
+
+    vector<unique_ptr<Player>> players; // Owns all players.
+    Player* curPlayer; // Does NOT own the current player.
+
+    int doublesCount; // Keeps track of # of consecutive doubles rolled for current player.
+
+    public:
+        // Basic Constructor
+        explicit Game(const Config& config);
+
+        // Game Flow Management
+        void run();
+        void nextTurn();
+
+        // Movement Methods
+        void sendToTims(Player& player);
+        void moveAndResolve(Player& player, int numSquares);
+
+        // Financial Methods
+        void handleBankruptcy(Player& player, Payee& payee);
+        void transferAssets(Player& player, Payee& payee);
+        void charge(Player& player, Payee& payee, int amount);
+
+        // Game State Methods
+        int lastRoll() const;
+        bool isGameOver() const;
+};
