@@ -7,11 +7,6 @@ using namespace std;
 
 export class CommandInterpreter {
     public:
-        struct Command {
-            string name;
-            vector<string> args;
-        };
-
         enum class InputMode {
             NormalTurn,
             ChoosingTuition,
@@ -19,18 +14,37 @@ export class CommandInterpreter {
             InAuction
         };
 
+        enum class CommandType {
+            Roll,
+            Next,
+            Trade,
+            Improve,
+            Mortgage,
+            Unmortgage,
+            Bankrupt,
+            Assets,
+            All,
+            Save,
+            Invalid
+        };
+
+        struct Command {
+            CommandType cmdType = CommandType::Invalid; // Defaults to an invalid cmd.
+            vector<string> args;
+        };
+
     private:
-        InputMode mode;
+        InputMode inMode;
 
     public:
         // Basic Constructor
-        CommandInterpreter();
+        CommandInterpreter(InputMode inMode = InputMode::NormalTurn);
 
         // Command Methods
         Command parse();
         void execute(const Command& cmd);
 
-        // Input Mode Methods
+        // Getters & Setters
         InputMode getMode() const;
-        void setMode(InputMode mode);
+        void setMode(InputMode inMode);
 };

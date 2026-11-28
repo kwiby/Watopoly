@@ -1,5 +1,6 @@
 export module game;
 
+import game_serializer;
 import config;
 import command_interpreter;
 import board;
@@ -12,14 +13,17 @@ import payee;
 import <memory>;
 import <vector>;
 import <random>;
+import <utility>;
+import <string>;
 
 using namespace std;
 
 export class Game {
+    friend class GameSerializer;
+
     Config config;
     default_random_engine rng;
 
-    unique_ptr<CommandInterpreter> cmdInterp;
     unique_ptr<Board> board;
     unique_ptr<Dice> dice;
     unique_ptr<Bank> bank;
@@ -29,7 +33,10 @@ export class Game {
     Player* curPlayer; // Does NOT own the current player.
 
     int doublesCount; // Keeps track of the # of consecutive doubles rolled for the current player.
-    int lastRow; // The value of the last roll by a player (0 => not set yet).
+    int lastRoll; // The value of the last roll by a player (-1 => Not set yet).
+
+    // Helper Functions
+    void resolveRoll(const pair<int, int>& roll);
 
     public:
         // Basic Constructor
@@ -51,4 +58,10 @@ export class Game {
         void handleBankruptcy(Player& player, Payee& payee);
         void transferAssets(Player& player, Payee& payee);
         void charge(Player& player, Payee& payee, int amount);
+};
+
+export class GameSerializer {
+    public:
+        static void save(const Game& game, const string& file);
+        static void load(Game& game, const string& file);
 };

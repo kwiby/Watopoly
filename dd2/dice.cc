@@ -13,8 +13,10 @@ export class Dice {
     int die2;
 
     public:
+        // Basic Constructor
         Dice(default_random_engine& rng, bool isInTestMode = false);
 
+        // Dice Rolling Methods
         pair<int, int> roll(); // Random rolls.
         pair<int, int> roll(int die1, int die2); // For testing rolls.
 

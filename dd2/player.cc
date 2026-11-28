@@ -55,5 +55,5 @@ export class Player : public Payee {
         void setIsInTims(bool isInTims);
         void setNumTurnsInTims(int numTurnsInTims);
         void setIsBankrupt(bool isBankrupt);
-        // No setMoney() needed, as receive() handles adding money to the player's balance already.
+        void setMoney(int money);
 };
