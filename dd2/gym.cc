@@ -22,4 +22,4 @@ export class Gym: public Property {
     // where the multiple depends on how many gyms the owner has. 
     int getTuition(Game &g) override; 
 
-}
+}; 

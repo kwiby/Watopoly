@@ -19,4 +19,4 @@ export class Residence: public Property {
     // Rent depends on how many residences the owner owns. 
     int getTuition(Game &g) override; 
 
-}
+}; 
