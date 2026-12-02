@@ -9,7 +9,7 @@ using namespace std;
 export class Residence: public Property {
 
     // Rent by number of residences the owner has (1, 2, 3, 4)
-    static constexpr int rent[4] = {25, 50, 100, 200}; 
+    static const int rent[4] = {25, 50, 100, 200}; 
 
     public: 
 
