@@ -1,4 +1,4 @@
-export module watopoly:academic_building: 
+export module watopoly:academic_building;
 
 import <string>;
 import <vector>;
