@@ -1,6 +1,13 @@
-module game;
+module watopoly;
 
-import property;
+import <iostream>;
+import <sstream>;
+import <string>;
+import <vector>;
+import :game;
+import :player;
+import :property;
+import :academic_building;
 
 using namespace std;
 
@@ -191,5 +198,74 @@ void Game::transferAssets(Player &player, Payee &payee)
 
 void Game::charge(Player &player, Payee &payee, int amount)
 {
-    // TODO
+    if (player.getMoney() >= amount)
+    {
+        player.pay(amount);
+        payee.receive(amount);
+        return;
+    }
+
+    cout << player.getName() << " owes $" << amount << " but only has $"
+         << player.getMoney() << "." << endl;
+    cout << "Raise the money (mortgage, improve <property> sell, trade) or type bankrupt." << endl;
+
+    while (player.getMoney() < amount)
+    {
+        cout << "> ";
+
+        string line;
+        if (!getline(cin, line))
+            return; // End of input: stop.
+
+        istringstream iss{line};
+        string cmd;
+        iss >> cmd;
+
+        vector<string> args;
+        string arg;
+        while (iss >> arg)
+            args.push_back(arg);
+
+        if (cmd == "bankrupt")
+        {
+
+            if (liquidationValue(player) >= amount)
+            {
+                cout << "You can still raise enough money, so you cannot declare bankruptcy." << endl;
+            }
+            else
+            {
+                handleBankruptcy(player, payee);
+                return;
+            }
+        }
+        else if (cmd == "mortgage" && args.size() == 1)
+        {
+            mortgageProperty(player, args[0]);
+        }
+        else if (cmd == "improve" && args.size() == 2)
+        {
+            improveProperty(player, args[0], args[1]);
+        }
+        else if (cmd == "trade")
+        {
+            tradeProperty(player, args);
+        }
+        else if (cmd == "assets")
+        {
+            printAssets(player);
+        }
+        else if (cmd == "all")
+        {
+            printAllAssets();
+        }
+        else
+        {
+            cout << "Invalid command! You still need $" << amount - player.getMoney() << " or you must declare bankruptcy." << endl;
+        }
+    }
+
+    player.pay(amount);
+    payee.receive(amount);
+
 }
