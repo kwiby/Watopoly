@@ -5,39 +5,47 @@ import property;
 using namespace std;
 
 // Basic Constructor
-Game::Game(const Config& config):
-    config{config},
-    rng{config.seed},
-    board{make_unique<Board>()},
-    dice{make_unique<Dice>(rng, config.isInTestMode)},
-    bank{make_unique<Bank>()},
-    timsCupPool{make_unique<TimsCupPool>()},
-    curPlayer{nullptr},
-    doublesCount{0},
-    lastRoll{-1} // No last dice roll available yet.
-{}
+Game::Game(const Config &config) : config{config},
+                                   rng{config.seed},
+                                   board{make_unique<Board>()},
+                                   dice{make_unique<Dice>(rng, config.isInTestMode)},
+                                   bank{make_unique<Bank>()},
+                                   timsCupPool{make_unique<TimsCupPool>()},
+                                   curPlayer{nullptr},
+                                   doublesCount{0},
+                                   lastRoll{-1} // No last dice roll available yet.
+{
+}
 
 // Game State Methods
-int Game::getLastRoll() const {
+int Game::getLastRoll() const
+{
     return lastRoll;
 }
 
-bool Game::isGameOver() const {
+bool Game::isGameOver() const
+{
     return players.size() <= 1;
 }
 
 // Game Flow Methods
-void Game::run() {
-    while (!isGameOver()) {
+void Game::run()
+{
+    while (!isGameOver())
+    {
         // TODO
     }
 }
 
-void Game::nextTurn() {
-    if (players.empty()) return;
+void Game::nextTurn()
+{
+    if (players.empty())
+        return;
 
-    for (int i = 0; i < players.size(); i++) {
-        if (players[i].get() == curPlayer) {
+    for (int i = 0; i < players.size(); i++)
+    {
+        if (players[i].get() == curPlayer)
+        {
             curPlayer = players[(i + 1) % players.size()].get();
             doublesCount = 0;
             lastRoll = -1;
@@ -47,16 +55,21 @@ void Game::nextTurn() {
     }
 }
 
-void Game::resolveRoll(const pair<int, int>& roll) {
+void Game::resolveRoll(const pair<int, int> &roll)
+{
     lastRoll = roll.first + roll.second;
 
-    if (dice->isDoubles()) {
+    if (dice->isDoubles())
+    {
         doublesCount++;
-    } else {
+    }
+    else
+    {
         doublesCount = 0;
     }
 
-    if (doublesCount == 3) {
+    if (doublesCount == 3)
+    {
         sendToTims(*curPlayer);
         return;
     }
@@ -65,7 +78,8 @@ void Game::resolveRoll(const pair<int, int>& roll) {
 }
 
 // Movement Methods
-void Game::sendToTims(Player& player) {
+void Game::sendToTims(Player &player)
+{
     player.setPos(10);
     player.setInTims(true);
     player.setNumTurnsInTims(0);
@@ -73,23 +87,109 @@ void Game::sendToTims(Player& player) {
     doublesCount = 0;
 }
 
-void Game::moveAndResolve(Player& player, int numSquares) {
+void Game::moveAndResolve(Player &player, int numSquares)
+{
     int oldPos = player.getPos();
     int newPos = (oldPos + numSquares) % 40;
-    if (newPos < 0) newPos += 40;
+    if (newPos < 0)
+        newPos += 40;
 
     // TODO
+}
+
+int Game::liquidationValue(const Player &player) const
+{
+    int total = player.getMoney();
+
+    for (Property *prop : player.getProperties())
+    {
+        if (AcademicBuilding *ab = dynamic_cast<AcademicBuilding *>(prop))
+        {
+            total += ab->getImprovements() * ab->getImprovementsCost() / 2;
+        }
+
+        if (!prop->isMortgaged())
+        {
+            total += prop->getPrice() / 2;
+        }
+    }
+
+    return total;
 }
 
 // Financial Methods
-void Game::handleBankruptcy(Player& player, Payee& payee) {
-    // TODO
+void Game::handleBankruptcy(Player &player, Payee &payee)
+{
+    cout << player.getName() << " has declared bankruptcy." << endl;
+    player.setIsBankrupt(true);
+    board->removePlayer(&player);
+
+    transferAssets(player, payee);
 }
 
-void Game::transferAssets(Player& player, Payee& payee) {
-    // TODO
+void Game::transferAssets(Player &player, Payee &payee)
+{
+    vector<Property *> properties = player.getProperties(); // Copy: the player's list changes below.
+
+    Player *creditor = dynamic_cast<Player *>(&payee);
+
+    if (creditor != nullptr)
+    {
+        // Owed to another player: they receive all of the assets.
+        creditor->receive(player.getMoney());
+        player.setMoney(0);
+
+        while (player.getNumTimsCups() > 0)
+        {
+            player.useTimsCup();
+            creditor->addTimsCup();
+        }
+
+        for (Property *prop : properties)
+        {
+            player.removeProperty(prop);
+            prop->setOwner(creditor);
+            creditor->addProperty(prop);
+
+            if (prop->isMortgaged())
+            {
+                receiveMortgaged(*creditor, *prop);
+            }
+        }
+
+        return;
+    }
+
+    // Owed to the bank: the properties go back on the market as unmortgaged,
+    // and the Roll Up the Rim cups are destroyed.
+
+    player.setMoney(0);
+    timsCupPool->destroy(player.getNumTimsCups());
+
+    while (player.getNumTimsCups() > 0)
+    {
+        player.useTimsCup();
+    }
+
+    for (Property *prop : properties)
+    {
+        player.removeProperty(prop);
+        prop->setOwner(nullptr);
+        prop->setMortgaged(false);
+
+        if (AcademicBuilding *ab = dynamic_cast<AcademicBuilding *>(prop))
+        {
+            ab->setImprovements(0);
+        }
+    }
+
+    for (Property *prop : properties)
+    {
+        auctionProperty(*prop);
+    }
 }
 
-void Game::charge(Player& player, Payee& payee, int amount) {
+void Game::charge(Player &player, Payee &payee, int amount)
+{
     // TODO
 }
