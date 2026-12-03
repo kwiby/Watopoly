@@ -8,17 +8,22 @@ import :game;
 using namespace std;
 
 // Constructor
-Gym::Gym(string name, int index): Property{name, index, GYM_PRICE} {}
+Gym::Gym(string name, int index) : Property{name, index, GYM_PRICE} {}
 
-int Gym::getTuition(Game &g){
-    int gyms = 0; 
+int Gym::getTuition(Game &g)
+{
 
-    for(Property *prop: owner->getProperties()){
-        if(dynamic_cast<Gym *>(prop)) ++gyms; 
+    if (owner == nullptr)
+        return 0;
+        
+    int gyms = 0;
+
+    for (Property *prop : owner->getProperties())
+    {
+        if (dynamic_cast<Gym *>(prop))
+            ++gyms;
     }
 
     int mult = (gyms >= 2) ? TWO_GYM_MULT : ONE_GYM_MULT;
-    return mult *  g.lastRoll();
-
+    return mult * g.getLastRoll();
 }
-

@@ -18,6 +18,9 @@ void MonopolyBlock::addBuilding(AcademicBuilding *b)
 
 bool MonopolyBlock::ownedBy(Player *p) const
 {
+    if (p == nullptr)
+        return false;
+
     for (AcademicBuilding *b : buildings)
     {
         if (b->getOwner() != p)
@@ -29,8 +32,21 @@ bool MonopolyBlock::ownedBy(Player *p) const
 
 bool MonopolyBlock::anyImproved() const
 {
-    for (AcademicBuilding *b : buildings){
-        if (b->getImprovements() > 0) return true;
+    for (AcademicBuilding *b : buildings)
+    {
+        if (b->getImprovements() > 0)
+            return true;
+    }
+
+    return false;
+}
+
+bool MonopolyBlock::anyMortgaged() const
+{
+    for (AcademicBuilding *b : buildings)
+    {
+        if (b->isMortgaged())
+            return true;
     }
 
     return false;

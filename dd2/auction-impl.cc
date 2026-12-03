@@ -14,7 +14,6 @@ void Auction::run(Property &prop, vector<Player *> &participants)
 {
     vector<Player *> bidders;
     int currentBid = 0;
-    Player *higestBidder = nullptr;
     int i = 0;
 
     for (Player *p : participants)
@@ -32,21 +31,27 @@ void Auction::run(Property &prop, vector<Player *> &participants)
         cout << player->getName() << ", current bid is $" << currentBid
              << ". Enter a bid or 'withdraw': ";
 
-        string input;
-        cin >> input;
+        // Read a whole line, like the command interpreter does, so no leftover
+        // newline is left in the input for the next command.
+        string line;
+        if (!getline(cin, line)) return; // End of input: stop the auction.
 
-        if (input == "withdraw")
+        istringstream iss{line};
+        string word;
+        iss >> word;
+
+        if (word == "withdraw")
         {
-            // Note write a citation about static
             bidders.erase(bidders.begin() + i);
-            if (i >= static_cast<int>(bidders.size()))
-                i = 0;
+            if (i >= static_cast<int>(bidders.size())) i = 0;
             continue;
         }
 
-        istringstream iss{input};
+        // The whole word must be a number (this rejects input like "50abc").
+        istringstream num{word};
         int amount;
-        if (!(iss >> amount))
+        char extra;
+        if (!(num >> amount) || (num >> extra))
         {
             cout << "Invalid input." << endl;
         }
@@ -56,13 +61,15 @@ void Auction::run(Property &prop, vector<Player *> &participants)
         }
         else
         {
-            currentBid = amount; 
-            i = (i + 1) % bidders.size(); 
+            currentBid = amount;
+            i = (i + 1) % static_cast<int>(bidders.size());
         }
     }
 
-    if(currentBid == 0) return; // Nobody bid: the property stays unowned.
+    if (currentBid == 0) return; // Nobody bid: the property stays unowned.
 
+    // The last bidder left is always the highest bidder: a player's turn only
+    // comes round again after everyone else has raised or withdrawn.
     Player *winner = bidders[0];
     winner->pay(currentBid);
     prop.setOwner(winner);

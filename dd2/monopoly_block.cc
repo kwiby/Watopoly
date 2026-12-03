@@ -2,13 +2,12 @@ export module watopoly:monopoly_block;
 
 import <string>;
 import <vector>;
-import :academic_building;
-import :property;
 
 using namespace std;
 
-// A group of 2 or 3 academic buildings that form a monopoly.
-// HAS-A (aggregation): it holds non-owning pointers; Board owns the buildings.
+export class AcademicBuilding;
+export class Player;
+
 export class MonopolyBlock
 {
     string name; 
@@ -27,4 +26,7 @@ export class MonopolyBlock
 
         // True if any building in the block has at least 1 improvement. 
         bool anyImproved() const; 
+
+        // Returns True if a building is mortgaged 
+        bool anyMortgaged() const; 
 };

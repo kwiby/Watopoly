@@ -2,10 +2,11 @@ export module watopoly:property;
 
 import <string>;
 import :square;
-import :player;
-import :game;
 
 using namespace std;
+
+export class Player;
+export class Game;
 
 export class Property : public Square{
 
@@ -44,8 +45,9 @@ export class Property : public Square{
 
         // pay 10% of price, charged when someone recieves a mortgage property
         // through trade or bankrupcy 
-        void payMortgageFee();
+        void payMortgageFee(Game &g);
 
+        // Returns true if the property is transferable  
         virtual bool isTradable() const;
 
 

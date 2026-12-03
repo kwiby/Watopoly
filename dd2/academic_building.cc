@@ -40,6 +40,13 @@ export class AcademicBuilding: public Property {
         // monopoly and this building has 0 improvements. 
         int getTuition(Game &g); 
 
+        // Returns true if property has no improvements otherwise false. 
+        bool isTradable() const override; 
+
+        // Returns true if property is mortgaged 
+        bool mortgage() override; 
+
+
         // Getters 
         int getImprovements() const; 
         int getImprovementsCost() const; 

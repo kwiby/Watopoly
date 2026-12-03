@@ -78,17 +78,12 @@ bool Property::unmortgage(){
     return true; 
 }
 
-/*
-// pay 10% of price, charged when someone receives a mortgage property
-        // through trade or bankruptcy 
-        void payMortgageFee();
-*/
 
 void Property::payMortgageFee(Game &g) {
     if (owner == nullptr || !mortgaged) return;
 
     int fee = price / 10;
-    g.chargeBank(*owner, fee);   // placeholder name, need to implement in BANK
+    g.chargeBank(*owner, fee);   // placeholder name, need to implement in GAME
 }
 
 bool Property::isTradable() const {

@@ -1,10 +1,11 @@
-export module watopoly:gym: 
+export module watopoly:gym;
 
 import <string>; 
 import :property; 
-import :game; 
 
 using namespace std; 
+
+export class Game;
 
 export class Gym: public Property {
 
