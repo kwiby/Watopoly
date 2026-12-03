@@ -84,11 +84,13 @@ bool Property::unmortgage(){
         void payMortgageFee();
 */
 
-void Property::payMortgageFee(){
-    
-    if(owner == nullptr || !mortgaged) return; 
+void Property::payMortgageFee(Game &g) {
+    if (owner == nullptr || !mortgaged) return;
 
-    int fee = price / 10; 
-    // TODO: charge `owner` the fee, with the bank as payee
+    int fee = price / 10;
+    g.chargeBank(*owner, fee);   // placeholder name, need to implement in BANK
 }
 
+bool Property::isTradable() const {
+    return true;
+}

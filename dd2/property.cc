@@ -46,6 +46,8 @@ export class Property : public Square{
         // through trade or bankrupcy 
         void payMortgageFee();
 
+        virtual bool isTradable() const;
+
 
 }; 
 
