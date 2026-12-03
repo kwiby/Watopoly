@@ -16,14 +16,10 @@ void Property::landOn(Player &p, Game &g)
     if (owner == nullptr)
     {
 
-        // TODO: Game::offerPurchase(Player&, Property&) -> bool
-        // Asks p, checks p can afford it, takes the money, calls setOwner(&p),
-        // and adds the property to p's list. Returns true if p bought it.
         bool bought = g.offerPurchase(p, *this);
 
         if (!bought)
         {
-            // TODO: Game::auctionProperty(Property&)
             g.auctionProperty(*this);
         }
     }
