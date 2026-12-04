@@ -5,10 +5,9 @@ using namespace std;
 // Counts the Roll Up the Rim cups owned by all players combined (at most MAX_CUPS).
 export class TimsCupPool {
     int count;
+    static const int MAX_CUPS = 4;
 
     public:
-        static const int MAX_CUPS = 4;
-
         // Basic Constructor
         TimsCupPool();
 

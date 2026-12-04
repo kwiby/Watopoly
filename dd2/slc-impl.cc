@@ -3,7 +3,7 @@ module watopoly;
 using namespace std;
 
 // Basic Constructor
-SLC::SLC(int index): NonProperty{"SLC", index} {
+SLC::SLC(int index): RandomEventSquare{"SLC", index} {
     using Kind = MoveEvent::Kind;
 
     // Weights are out of 24 (Table 2 of the spec).
@@ -17,11 +17,6 @@ SLC::SLC(int index): NonProperty{"SLC", index} {
     events.push_back(make_unique<MoveEvent>(1, Kind::ToCollectOSAP));
 }
 
-void SLC::landOn(Player& player, Game& game) {
-    if (rollForTimsCup(game)) {
-        cupEvent.apply(player, game);
-        return;
-    }
-
-    pickRandomEvent(events, game.getRng()).apply(player, game);
+RandomEvent& SLC::drawEvent(Game& game) {
+    return pickRandomEvent(events, game.getRng());
 }

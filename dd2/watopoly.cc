@@ -14,6 +14,7 @@ export import :go_to_tims;
 export import :goose_nesting;
 export import :tuition;
 export import :coop_fee;
+export import :random_event_square;
 export import :slc;
 export import :needles_hall;
 export import :random_event;
