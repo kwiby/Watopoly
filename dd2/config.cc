@@ -15,7 +15,7 @@ export class Config {
         Config(
             const string& loadFile,
             bool isTesting,
-            unsigned seed = chrono::system_clock::now().time_since_epoch().count()
+            unsigned seed
         );
 
         // Getters
