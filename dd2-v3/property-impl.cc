@@ -3,6 +3,7 @@ import <string>;
 import <vector>;
 import <memory>;
 import <map>;
+import <iostream>;
 import :property;
 import :player;
 import :game;
@@ -26,14 +27,25 @@ void Property::landOn(Player &p, Game &g)
             g.auctionProperty(*this);
         }
     }
-    else if (owner != &p && !mortgaged)
+    else if (owner == &p)
     {
+        cout << p.getName() << " owns " << name << "." << endl;
+    }
+    else if (mortgaged)
+    {
+        cout << name << " is mortgaged, so " << p.getName() << " owes nothing." << endl;
+    }
+    else
+    {
+        int tuition = getTuition(g);
+        cout << p.getName() << " owes " << owner->getName() << " $" << tuition << " for " << name << "." << endl;
 
         // Needs Player to implement Payee so *owner converts to Payee&
-        g.charge(p, *owner, getTuition(g));
+        if (g.charge(p, *owner, tuition))
+        {
+            cout << p.getName() << " paid " << owner->getName() << " $" << tuition << "." << endl;
+        }
     }
-
-    // Otherwise: p owns it, or it's mortgaged, so nothing is owed.
 }
 
 

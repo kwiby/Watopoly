@@ -45,6 +45,7 @@ export class Game
     void handleRoll(const vector<string> &args);
     void removeBankruptPlayers();
     bool leaveTims(Player& player, bool useCup);
+    bool chooseTimsOption(); // Asks a player in the DC Tims Line: roll, pay, or cup. false => stop the roll.
     void resolveTimsRoll(const pair<int, int> &roll);
 
     int liquidationValue(const Player &player) const; // Money the player could raise by selling / mortgaging everything.

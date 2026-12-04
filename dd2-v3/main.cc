@@ -1,6 +1,7 @@
 import <iostream>;
 import <string>;
 import <chrono>;
+import <stdexcept>;
 
 import config;
 import watopoly;
@@ -41,5 +42,11 @@ int main(int argc, char* argv[]) {
     // Run the game
     Config config{loadFile, isInTestMode, seed};
     Game game{config};
-    game.run();
+
+    try {
+        game.run();
+    } catch (const runtime_error& e) { // e.g. the save file given to -load is missing or invalid.
+        cerr << "Error: " << e.what() << endl;
+        return 1;
+    }
 }

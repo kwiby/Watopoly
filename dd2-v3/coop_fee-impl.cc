@@ -8,7 +8,7 @@ using namespace std;
 CoopFee::CoopFee(int index, int fee): NonProperty{"COOP FEE", index}, fee{fee} {}
 
 void CoopFee::landOn(Player& player, Game& game) {
-    cout << player.getName() << " landed on Co-op Fee and must pay $" << fee << " to the School." << endl;
+    cout << player.getName() << " must pay a $" << fee << " co-op fee to the School." << endl;
     game.charge(player, game.getBank(), fee);
 }
 

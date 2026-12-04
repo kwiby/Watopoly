@@ -172,6 +172,12 @@ void Game::run() {
 
     while (!isGameOver()) {
         cout << "+--===-{ " << curPlayer->getName() << "'s Turn }-===--+" << endl;
+
+        if (curPlayer->getIsInTims() && canRoll) {
+            cout << curPlayer->getName() << " is in the DC Tims Line (turn " << curPlayer->getNumTurnsInTims() + 1
+                 << " of 3)." << endl;
+        }
+
         cout << "> ";
 
         CommandInterpreter::Command cmd = cmdInterp.parse();
@@ -220,12 +226,11 @@ void Game::handleRoll(const vector<string>& args) {
         return;
     }
 
-    pair<int, int> roll;
+    int die1 = 0, die2 = 0;
 
     if (args.empty()) {
-        roll = dice->roll();
+        // Normal roll (the dice are rolled below).
     } else if (config.getIsTesting() && args.size() == 2) {
-        int die1, die2;
         char extra;
 
         istringstream iss1{args[0]};
@@ -238,12 +243,15 @@ void Game::handleRoll(const vector<string>& args) {
             cout << "Invalid dice values!" << endl;
             return;
         }
-
-        roll = dice->roll(die1, die2);
     } else {
         cout << "Invalid roll command!" << endl;
         return;
     }
+
+    // A player in the DC Tims Line may pay or use a cup instead of trying for doubles.
+    if (curPlayer->getIsInTims() && !chooseTimsOption()) return;
+
+    pair<int, int> roll = args.empty() ? dice->roll() : dice->roll(die1, die2);
 
     cout << "Rolled " << roll.first << " and " << roll.second << endl;
     resolveRoll(roll);
@@ -266,6 +274,35 @@ void Game::removeBankruptPlayers() {
         } else {
             it++;
         }
+    }
+}
+
+bool Game::chooseTimsOption() {
+    bool hasCup = curPlayer->getNumTimsCups() > 0;
+
+    while (true) {
+        cout << "You are in the DC Tims Line. Enter roll (try for doubles)"
+             << (hasCup ? ", pay ($50), or cup (use a Roll Up the Rim cup): " : " or pay ($50): ");
+
+        string line, choice, extra;
+        if (!getline(cin, line)) return false;
+
+        istringstream input{line};
+        if (!(input >> choice) || (input >> extra)) {
+            cout << "Enter exactly one choice." << endl;
+            continue;
+        }
+
+        if (choice == "roll") return true; // Still in the line: the roll decides (see resolveTimsRoll()).
+
+        if (choice == "pay" || (choice == "cup" && hasCup)) {
+            if (!leaveTims(*curPlayer, choice == "cup")) return false; // e.g. went bankrupt while paying.
+
+            cout << curPlayer->getName() << " is out of the DC Tims Line and rolls normally." << endl;
+            return true;
+        }
+
+        cout << (choice == "cup" ? "You have no Roll Up the Rim cup." : "Invalid choice!") << endl;
     }
 }
 
@@ -307,11 +344,14 @@ void Game::resolveTimsRoll(const pair<int, int>& roll) {
     curPlayer->setNumTurnsInTims(numTurns);
 
     if (numTurns < 3) {
-        cout << curPlayer->getName() << " remains in Tims!" << endl;
+        cout << curPlayer->getName() << " did not roll doubles and stays in the DC Tims Line (attempt "
+             << numTurns << " of 3)." << endl;
         return;
     }
 
     // Player failed to roll doubles 3 times.
+    cout << curPlayer->getName() << " did not roll doubles on the 3rd turn and must leave the DC Tims Line"
+         << (curPlayer->getNumTimsCups() > 0 ? " (pay $50 or use a cup)." : " by paying $50.") << endl;
     bool useCup = false;
 
     if (curPlayer->getNumTimsCups() > 0) {
@@ -331,6 +371,7 @@ void Game::resolveTimsRoll(const pair<int, int>& roll) {
     }
 
     if (!leaveTims(*curPlayer, useCup)) return;
+    cout << curPlayer->getName() << " moves " << lastRoll << " (the last roll)." << endl;
     moveAndResolve(*curPlayer, lastRoll);
 }
 
@@ -349,6 +390,7 @@ void Game::resolveRoll(const pair<int, int> &roll) {
     }
 
     if (doublesCount == 3) {
+        cout << curPlayer->getName() << " rolled doubles 3 times in a row and is sent to the DC Tims Line!" << endl;
         sendToTims(*curPlayer);
         return;
     }
@@ -359,6 +401,10 @@ void Game::resolveRoll(const pair<int, int> &roll) {
 
     if (curPlayer->getIsInTims() || curPlayer->getIsBankrupt()) {
         canRoll = false;
+    }
+
+    if (canRoll) {
+        cout << "Doubles! " << curPlayer->getName() << " rolls again." << endl;
     }
 }
 
@@ -377,7 +423,9 @@ void Game::sendToTims(Player &player)
 
 void Game::moveAndResolve(Player &player, int numSquares) {
     int newPos = board->movePlayer(player, numSquares);
-    board->squareAt(newPos)->landOn(player, *this);
+    Square* square = board->squareAt(newPos);
+    cout << player.getName() << " landed on " << square->getName() << "." << endl;
+    square->landOn(player, *this);
 }
 
 int Game::liquidationValue(const Player &player) const
@@ -419,6 +467,9 @@ void Game::transferAssets(Player &player, Payee &payee)
     if (creditor != nullptr)
     {
         // Owed to another player: they receive all of the assets.
+        cout << creditor->getName() << " receives all of " << player.getName() << "'s assets: $"
+             << player.getMoney() << " and " << player.getNumTimsCups() << " Roll Up the Rim cup(s)." << endl;
+
         creditor->receive(player.getMoney());
         player.setMoney(0);
 
@@ -431,6 +482,8 @@ void Game::transferAssets(Player &player, Payee &payee)
             player.removeProperty(prop);
             prop->setOwner(creditor);
             creditor->addProperty(prop);
+            cout << creditor->getName() << " now owns " << prop->getName()
+                 << (prop->isMortgaged() ? " (mortgaged)." : ".") << endl;
         }
 
 	if (isGameOver()) return;
@@ -449,6 +502,8 @@ void Game::transferAssets(Player &player, Payee &payee)
 
     // Owed to the bank: the properties go back on the market as unmortgaged,
     // and the Roll Up the Rim cups are destroyed.
+    cout << player.getName() << "'s money goes to the bank, " << player.getNumTimsCups()
+         << " Roll Up the Rim cup(s) are destroyed, and every building is auctioned." << endl;
 
     player.setMoney(0);
     timsCupPool->destroy(player.getNumTimsCups());

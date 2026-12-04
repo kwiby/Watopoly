@@ -9,7 +9,9 @@ using namespace std;
 // Basic Constructor
 DCTimsLine::DCTimsLine(int index, int fee): NonProperty{"DC Tims Line", index}, fee{fee} {}
 
-void DCTimsLine::landOn(Player& player, Game& game) {}
+void DCTimsLine::landOn(Player& player, Game& game) {
+    cout << "(Just visiting.)" << endl;
+}
 
 // Leaving Methods
 void DCTimsLine::payToLeave(Player& player, Game& game) {
