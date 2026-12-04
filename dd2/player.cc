@@ -23,8 +23,9 @@ export class Player : public Payee {
     bool isBankrupt;
 
     public:
-        // Basic Constructor
+        // Basic Constructors
         Player(const string& name, char piece);
+        Player(const string& name, char piece, int money, int pos, bool isInTims, int numTurnsInTims, int numTimsCups);
 
         // Financial Methods
         void receive(int amount) override; // Adds money to the player's balance.

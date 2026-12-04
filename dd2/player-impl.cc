@@ -2,7 +2,7 @@ module watopoly;
 
 using namespace std;
 
-// Basic Constructor
+// Basic Constructors
 Player::Player(const string& name, char piece):
     name{name},
     piece{piece},
@@ -11,6 +11,17 @@ Player::Player(const string& name, char piece):
     isInTims{false},
     numTurnsInTims{0},
     numTimsCups{0},
+    isBankrupt{false}
+{}
+
+Player(const string& name, char piece, int money, int pos, bool isInTims, int numTurnsInTims, int numTimsCups):
+    name{name},
+    piece{piece},
+    money{money},
+    pos{pos},
+    isInTims{isInTims},
+    numTurnsInTims{numTurnsInTims},
+    numTimsCups{numTimsCups},
     isBankrupt{false}
 {}
 
