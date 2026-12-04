@@ -119,6 +119,7 @@ void GameSerializer::load(Game& game, const string& file) {
         }
 
         game.players.emplace_back(make_unique<Player>(name, piece, money, pos, isInTims, turnsInTims, numTimsCups));
+        game.board->addPlayer(game.players.back().get()); // So the display draws the player.
     }
 
     game.timsCupPool->setCount(4 - totalTimsCups); // 4 => Max Tims Cups allowed.

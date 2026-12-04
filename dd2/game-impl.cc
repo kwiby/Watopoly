@@ -4,6 +4,10 @@ import <iostream>;
 import <sstream>;
 import <string>;
 import <vector>;
+import config;
+import dice;
+import tims_cup_pool;
+import payee;
 import :game;
 import :player;
 import :property;
@@ -20,11 +24,14 @@ Game::Game(const Config &config):
     dice{make_unique<Dice>(rng, config.getIsTesting())},
     bank{make_unique<Bank>()},
     timsCupPool{make_unique<TimsCupPool>()},
+    display{make_unique<TextDisplay>(board.get())},
     curPlayer{nullptr},
     doublesCount{0},
     lastRoll{-1}, // No last dice roll available yet.
     canRoll{true}
-{}
+{
+    board->attach(display.get());
+}
 
 // Game State Methods
 int Game::getLastRoll() const
@@ -35,6 +42,27 @@ int Game::getLastRoll() const
 bool Game::isGameOver() const
 {
     return players.size() <= 1;
+}
+
+// Getters
+Board &Game::getBoard()
+{
+    return *board;
+}
+
+Bank &Game::getBank()
+{
+    return *bank;
+}
+
+TimsCupPool &Game::getTimsCupPool()
+{
+    return *timsCupPool;
+}
+
+default_random_engine &Game::getRng()
+{
+    return rng;
 }
 
 // Game Flow Methods
@@ -116,7 +144,7 @@ void Game::run() {
 
     CommandInterpreter cmdInterp;
 
-    cout << *board << endl;
+    board->notifyObservers();
 
     while (!isGameOver()) {
         cout << "+--===-{ " << curPlayer->getName() << "'s Turn }-===--+" << endl;
@@ -129,7 +157,7 @@ void Game::run() {
 
         removeBankruptPlayers();
 
-        cout << *board << endl;
+        board->notifyObservers();
     }
 
     if (players.size() == 1) {
@@ -224,7 +252,7 @@ void Game::resolveTimsRoll(const pair<int, int>& roll) {
     if (roll.first == roll.second) {
         cout << curPlayer->getName() << " escaped Tims by rolling doubles!" << endl;
 
-        curPlayer->setInTims(false);
+        curPlayer->setIsInTims(false);
         curPlayer->setNumTurnsInTims(0);
 
         moveAndResolve(*curPlayer, lastRoll);
@@ -245,7 +273,7 @@ void Game::resolveTimsRoll(const pair<int, int>& roll) {
 
     if (!charge(*curPlayer, *bank, 50)) return;
 
-    curPlayer->setInTims(false);
+    curPlayer->setIsInTims(false);
     curPlayer->setNumTurnsInTims(0);
 
     moveAndResolve(*curPlayer, lastRoll);
@@ -283,7 +311,7 @@ void Game::resolveRoll(const pair<int, int> &roll) {
 void Game::sendToTims(Player &player)
 {
     player.setPos(10);
-    player.setInTims(true);
+    player.setIsInTims(true);
     player.setNumTurnsInTims(0);
 
     if (&player == curPlayer) {

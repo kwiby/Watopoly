@@ -22,10 +22,10 @@ subject.cc
 board.cc
 bank.cc
 player.cc
+text_display.cc
 game.cc
 academic_building.cc
 tuition.cc
-text_display.cc
 random_event_square.cc
 needles_hall.cc
 goose_nesting.cc

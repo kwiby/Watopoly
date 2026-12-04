@@ -14,7 +14,7 @@ Player::Player(const string& name, char piece):
     isBankrupt{false}
 {}
 
-Player(const string& name, char piece, int money, int pos, bool isInTims, int numTurnsInTims, int numTimsCups):
+Player::Player(const string& name, char piece, int money, int pos, bool isInTims, int numTurnsInTims, int numTimsCups):
     name{name},
     piece{piece},
     money{money},
@@ -34,15 +34,20 @@ void Player::pay(int amount) {
     money -= amount;
 }
 
-/*int Player::getNetWorth() const {
+// Money + printed prices of all buildings owned + cost of each improvement (used by Tuition's 10% option).
+int Player::getNetWorth() const {
     int netWorth = money;
 
     for (const Property* property : properties) {
-        // TODO
+        netWorth += property->getPrice();
+
+        if (const AcademicBuilding* building = dynamic_cast<const AcademicBuilding*>(property)) {
+            netWorth += building->getImprovements() * building->getImprovementsCost();
+        }
     }
 
     return netWorth;
-}*/
+}
 
 // Tims Cup Methods
 void Player::addTimsCup() {

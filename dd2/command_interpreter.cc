@@ -7,6 +7,7 @@ import <vector>;
 using namespace std;
 
 export class Game;
+export class Player;
 
 export class CommandInterpreter {
     public:
@@ -45,7 +46,7 @@ export class CommandInterpreter {
 
         // Command Methods
         Command parse();
-        void execute(Game& game, const Command& cmd);
+        void execute(Game& game, Player& player, const Command& cmd);
 
         // Getters & Setters
         InputMode getMode() const;

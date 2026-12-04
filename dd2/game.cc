@@ -8,6 +8,7 @@ import <string>;
 import config;
 import :command_interpreter;
 import :board;
+import :text_display;
 import dice;
 import :bank;
 import tims_cup_pool;
@@ -29,6 +30,7 @@ export class Game
     unique_ptr<Dice> dice;
     unique_ptr<Bank> bank;
     unique_ptr<TimsCupPool> timsCupPool;
+    unique_ptr<TextDisplay> display; // Observer of the board (redraws it on board->notifyObservers()).
 
     vector<unique_ptr<Player>> players; // Owns all players (MUST be 2 - 6 players).
     Player *curPlayer;                  // Does NOT own the current player.
@@ -40,9 +42,11 @@ export class Game
     // Helper Functions
     void resolveRoll(const pair<int, int> &roll);
     void setup(); // Only used in run() for initial game setup.
-    void handleRoll();
+    void handleRoll(const vector<string> &args);
     void removeBankruptPlayers();
     void resolveTimsRoll(const pair<int, int> &roll);
+
+    int liquidationValue(const Player &player) const; // Money the player could raise by selling / mortgaging everything.
 
 public:
     // Basic Constructor
@@ -51,6 +55,12 @@ public:
     // Game State Methods
     int getLastRoll() const;
     bool isGameOver() const;
+
+    // Getters (used by the squares)
+    Board &getBoard();
+    Bank &getBank(); // Passed as the Payee to charge().
+    TimsCupPool &getTimsCupPool();
+    default_random_engine &getRng(); // SLC / Needles Hall randomness (same engine as Dice).
 
     // Game Flow Methods
     void run();
@@ -65,6 +75,7 @@ public:
     void transferAssets(Player &player, Payee &payee);
 
     bool charge(Player &player, Payee &payee, int amount);
+    void chargeBank(Player &player, int amount);
 
     // Property Methods (used by the Property classes and the property commands)
     bool offerPurchase(Player &player, Property &property); // Returns true if the player bought it.
