@@ -1,7 +1,7 @@
 module watopoly;
 
-import property;
-import academic_building;
+import :property;
+import :academic_building;
 
 import <memory>;
 import <fstream>;

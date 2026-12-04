@@ -1,10 +1,10 @@
 export module watopoly:player;
 
-import payee;
-import :property;
-
 import <string>;
 import <vector>;
+
+import payee;
+import :property;
 
 using namespace std;
 

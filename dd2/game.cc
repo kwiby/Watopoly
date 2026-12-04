@@ -58,6 +58,25 @@ export class Game {
         void handleBankruptcy(Player& player, Payee& payee);
         void transferAssets(Player& player, Payee& payee);
         void charge(Player& player, Payee& payee, int amount);
+
+        // Property Methods (used by the Property classes and the property commands)
+        bool offerPurchase(Player& player, Property& property); // Returns true if the player bought it.
+        void auctionProperty(Property& property); // Auctions it among all players still in the game.
+        Player* findPlayer(const string& name) const; // nullptr => no player with that name.
+        Property* findProperty(const string& name) const; // nullptr => not an ownable building.
+
+        // Receiving a mortgaged property: pay 10% to the bank, then offer to unmortgage for 50%.
+        void receiveMortgaged(Player& newOwner, Property& property);
+
+        // Property commands (each prints a message and returns true if it worked).
+        bool mortgageProperty(Player& player, const string& name);
+        bool unmortgageProperty(Player& player, const string& name);
+        bool improveProperty(Player& player, const string& name, const string& action); // action: "buy" or "sell"
+        void tradeProperty(Player& player, const vector<string>& args); // args: <name> <give> <receive>
+
+        // assets / all commands
+        void printAssets(const Player& player) const;
+        void printAllAssets() const;
 };
 
 export class GameSerializer {

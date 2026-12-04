@@ -14,7 +14,6 @@ monopoly_block.cc
 property.cc
 tims_cup_pool-impl.cc
 residence.cc
-property_info.cc
 move_event.cc
 money_event.cc
 gym.cc
@@ -28,7 +27,7 @@ game.cc
 academic_building.cc
 tuition.cc
 text_display.cc
-slc.cc
+random_event_square.cc
 needles_hall.cc
 goose_nesting.cc
 go_to_tims.cc
@@ -36,6 +35,7 @@ trade.cc
 dc_tims_line.cc
 coop_fee.cc
 auction.cc
+slc.cc
 watopoly.cc
 academic_building-impl.cc
 tuition-impl.cc
@@ -44,8 +44,8 @@ text_display-impl.cc
 square-impl.cc
 slc-impl.cc
 residence-impl.cc
+random_event_square-impl.cc
 random_event-impl.cc
-property_info-impl.cc
 property-impl.cc
 player-impl.cc
 non_property-impl.cc
