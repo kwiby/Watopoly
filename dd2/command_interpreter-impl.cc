@@ -1,7 +1,14 @@
-module command_interpreter;
+module watopoly;
+
+import :command_interpreter;
+import :game;
+import :player;
+import :game_serializer;
 
 import <iostream>;
 import <sstream>;
+import <string>;
+import <stdexcept>;
 
 using namespace std;
 
@@ -59,37 +66,103 @@ CommandInterpreter::Command CommandInterpreter::parse() {
     return cmd;
 }
 
-void CommandInterpreter::execute(const Command& cmd) {
+void CommandInterpreter::execute(Game& game, Player& player, const Command& cmd) {
+    // Restrict available cmds based on input mode
+    if (inMode == InputMode::InDebt) {
+        switch (cmd.cmdType) {
+            case CommandType::Mortgage:
+            case CommandType::Improve:
+            case CommandType::Trade:
+            case CommandType::Assets:
+            case CommandType::All:
+                break;
+            default:
+                cout << "Invalid command while in debt!" << endl;
+                return;
+        }
+    }
+
     switch (cmd.cmdType) {
         case CommandType::Roll:
-            // TODO
+            game.handleRoll(cmd.args);
             break;
         case CommandType::Next:
-            // TODO
+            if (!cmd.args.empty()) {
+                cout << "Usage: next" << endl;
+            } else if (game.getCanRoll()) {
+                cout << "You can still roll!" << endl;
+            } else {
+                game.nextTurn();
+            }
+
             break;
         case CommandType::Trade:
-            // TODO
+            if (cmd.args.size() != 3) {
+                cout << "Usage: trade <name> <give> <receive>" << endl;
+            } else {
+                game.tradeProperty(player, cmd.args);
+            }
+
             break;
         case CommandType::Improve:
-            // TODO
+            if (cmd.args.size() != 2) {
+                cout << "Usage: improve <property> buy/sell" << endl;
+            } else if (cmd.args[1] != "buy" && cmd.args[1] != "sell") {
+                cout << "You must buy or sell!" << endl;
+            } else if (inMode == InputMode::InDebt && cmd.args[1] != "sell") {
+                cout << "You can't buy improvements while in debt!" << endl;
+            } else {
+                game.improveProperty(player, cmd.args[0], cmd.args[1]);
+            }
+
             break;
         case CommandType::Mortgage:
-            // TODO
+            if (cmd.args.size() != 1) {
+                cout << "Usage: mortgage <property>" << endl;
+            } else {
+                game.mortgageProperty(player, cmd.args[0]);
+            }
+
             break;
         case CommandType::Unmortgage:
-            // TODO
+            if (cmd.args.size() != 1) {
+                cout << "Usage: unmortgage <property>" << endl;
+            } else {
+                game.unmortgageProperty(player, cmd.args[0]);
+            }
+
             break;
         case CommandType::Bankrupt:
-            // TODO
+            cout << "You're not currently in debt!" << endl;
             break;
         case CommandType::Assets:
-            // TODO
+            if (!cmd.args.empty()) {
+                cout << "Usage: assets" << endl;
+            } else {
+                game.printAssets(player);
+            }
+
             break;
         case CommandType::All:
-            // TODO
+            if (!cmd.args.empty()) {
+                cout << "Usage: all" << endl;
+            } else {
+                game.printAllAssets();
+            }
+
             break;
         case CommandType::Save:
-            // TODO
+            if (cmd.args.size() != 1) {
+                cout << "Usage: save <file>" << endl;
+            } else {
+                try {
+                    GameSerializer::save(game, cmd.args[0]);
+                    cout << "Game saved!" << endl;
+                } catch (const runtime_error& e) {
+                    cout << e.what() << endl;
+                }
+            }
+
             break;
         case CommandType::Invalid:
             cout << "{!}  Invalid command! Please try again.  {!}" << endl;

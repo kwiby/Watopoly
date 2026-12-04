@@ -32,3 +32,4 @@ export import :gym;
 export import :monopoly_block;
 export import :auction;
 export import :trade;
+export import :command_interpreter;

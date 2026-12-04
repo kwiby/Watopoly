@@ -34,6 +34,7 @@ export class Player : public Payee {
 
         // Tims Cup Methods
         void addTimsCup(); // Can only add 1 at a time.
+        bool removeTimsCup(); // Only removes a tims cup, nothing else.
         bool useTimsCup(); // Returns true if the player has a tims cup to use (and uses it).
 
         // Property Methods

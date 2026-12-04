@@ -1,7 +1,9 @@
-export module command_interpreter;
+export module watopoly:command_interpreter;
 
 import <string>;
 import <vector>;
+
+import :game;
 
 using namespace std;
 
@@ -42,7 +44,7 @@ export class CommandInterpreter {
 
         // Command Methods
         Command parse();
-        void execute(const Command& cmd);
+        void execute(Game& game, const Command& cmd);
 
         // Getters & Setters
         InputMode getMode() const;

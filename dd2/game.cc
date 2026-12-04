@@ -1,7 +1,7 @@
 export module watopoly:game;
 
 import config;
-import command_interpreter;
+import :command_interpreter;
 import :board;
 import dice;
 import :bank;
@@ -17,8 +17,10 @@ import <string>;
 
 using namespace std;
 
-export class Game {
+export class Game
+{
     friend class GameSerializer;
+    friend class CommandInterpreter;
 
     Config config;
     default_random_engine rng;
@@ -29,58 +31,73 @@ export class Game {
     unique_ptr<TimsCupPool> timsCupPool;
 
     vector<unique_ptr<Player>> players; // Owns all players (MUST be 2 - 6 players).
-    Player* curPlayer; // Does NOT own the current player.
+    Player *curPlayer;                  // Does NOT own the current player.
 
     int doublesCount; // Keeps track of the # of consecutive doubles rolled for the current player.
-    int lastRoll; // The value of the last roll by a player (-1 => Not set yet).
+    int lastRoll;     // The value of the last roll by a player (-1 => Not set yet).
+    bool canRoll;
 
     // Helper Functions
-    void resolveRoll(const pair<int, int>& roll);
+    void resolveRoll(const pair<int, int> &roll);
     void setup(); // Only used in run() for initial game setup.
+    void handleRoll();
+    void removeBankruptPlayers();
+    void resolveTimsRoll(const pair<int, int> &roll);
 
-    public:
-        // Basic Constructor
-        explicit Game(const Config& config);
+public:
+    // Basic Constructor
+    explicit Game(const Config &config);
 
-        // Game State Methods
-        int getLastRoll() const;
-        bool isGameOver() const;
+    // Game State Methods
+    int getLastRoll() const;
+    bool isGameOver() const;
 
-        // Game Flow Methods
-        void run();
-        void nextTurn();
+    // Game Flow Methods
+    void run();
+    void nextTurn();
 
-        // Movement Methods
-        void sendToTims(Player& player);
-        void moveAndResolve(Player& player, int numSquares);
+    // Movement Methods
+    void sendToTims(Player &player);
+    void moveAndResolve(Player &player, int numSquares);
 
-        // Financial Methods
-        void handleBankruptcy(Player& player, Payee& payee);
-        void transferAssets(Player& player, Payee& payee);
-        void charge(Player& player, Payee& payee, int amount);
+    // Financial Methods
+    void handleBankruptcy(Player &player, Payee &payee);
+    void transferAssets(Player &player, Payee &payee);
+<<<<<<< HEAD
+    bool charge(Player &player, Payee &payee, int amount);
 
-        // Property Methods (used by the Property classes and the property commands)
-        bool offerPurchase(Player& player, Property& property); // Returns true if the player bought it.
-        void auctionProperty(Property& property); // Auctions it among all players still in the game.
-        Player* findPlayer(const string& name) const; // nullptr => no player with that name.
-        Property* findProperty(const string& name) const; // nullptr => not an ownable building.
+    // Getters
+    bool getCanRoll() const;
 
-        // Receiving a mortgaged property: pay 10% to the bank, then offer to unmortgage for 50%.
-        void receiveMortgaged(Player& newOwner, Property& property);
+    // Property Methods (used by the Property classes and the property commands)
+    bool offerPurchase(Player &player, Property &property); // Returns true if the player bought it.
+    void auctionProperty(Property &property);               // Auctions it among all players still in the game.
+    Player *findPlayer(const string &name) const;           // nullptr => no player with that name.
+    Property *findProperty(const string &name) const;       // nullptr => not an ownable building.
 
-        // Property commands (each prints a message and returns true if it worked).
-        bool mortgageProperty(Player& player, const string& name);
-        bool unmortgageProperty(Player& player, const string& name);
-        bool improveProperty(Player& player, const string& name, const string& action); // action: "buy" or "sell"
-        void tradeProperty(Player& player, const vector<string>& args); // args: <name> <give> <receive>
+    // Receiving a mortgaged property: pay 10% to the bank, then offer to unmortgage for 50%.
+    void receiveMortgaged(Player &newOwner, Property &property);
 
-        // assets / all commands
-        void printAssets(const Player& player) const;
-        void printAllAssets() const;
+    // Property commands (each prints a message and returns true if it worked).
+    bool mortgageProperty(Player &player, const string &name);
+    bool unmortgageProperty(Player &player, const string &name);
+    bool improveProperty(Player &player, const string &name, const string &action); // "buy" or "sell"
+    void tradeProperty(Player &player, const vector<string> &args);                 // <name> <give> <receive>
+
+    // assets / all commands
+    void printAssets(const Player &player) const;
+    void printAllAssets() const;
+=======
+    bool charge(Player &player, Payee &payee, int amount);
+
+    // Getters
+    bool getCanRoll() const;
+>>>>>>> a8f73cc788c6251a3fd41d425cd3055aeb43b289
 };
 
-export class GameSerializer {
-    public:
-        static void save(const Game& game, const string& file);
-        static void load(Game& game, const string& file);
+export class GameSerializer
+{
+public:
+    static void save(const Game &game, const string &file);
+    static void load(Game &game, const string &file);
 };

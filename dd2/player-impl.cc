@@ -49,6 +49,13 @@ void Player::addTimsCup() {
     numTimsCups++;
 }
 
+bool Player::removeTimsCup() {
+    if (numTimsCups <= 0) return false;
+    numTimsCups--;
+
+    return true;
+}
+
 bool Player::useTimsCup() {
     if (numTimsCups <= 0 || !isInTims) return false;
 
