@@ -1,0 +1,23 @@
+export module watopoly:residence;
+
+import <string>; 
+import :property; 
+
+using namespace std; 
+
+export class Game;
+
+export class Residence: public Property {
+
+    // Rent by number of residences the owner has (1, 2, 3, 4)
+    static const int rent[4];
+
+    public: 
+
+    // Constructor 
+    Residence(string name, int index, int price); 
+
+    // Rent depends on how many residences the owner owns. 
+    int getTuition(Game &g) override; 
+
+}; 
