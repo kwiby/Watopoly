@@ -1,6 +1,8 @@
 export module watopoly:property;
 
 import <string>;
+import <vector>;
+import <memory>;
 import :square;
 
 using namespace std;
@@ -36,7 +38,8 @@ export class Property : public Square{
         void setOwner(Player *p);
         int getPrice() const;
         bool isMortgaged() const;
-        virtual int getImprovements() const;
+        void setMortgaged(bool m); // Used by trades, bankruptcy, and loading a game.
+        int getImprovements() const override;
 
         // Mortgage rules: receive 50% of price, unmortgage costs 60% of price
         // Return false if the action is not allowed
@@ -51,6 +54,9 @@ export class Property : public Square{
         virtual bool isTradable() const;
 
 
-}; 
+};
 
-
+// Factory used by Board (the counterpart of createNonProperty()).
+// Returns the 28 ownable buildings in board order, with the data from Table 1 of the spec.
+// The academic buildings of each monopoly block share one MonopolyBlock.
+export vector<unique_ptr<Property>> createProperties();

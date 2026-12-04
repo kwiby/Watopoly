@@ -5,7 +5,6 @@ export module watopoly;
 export import :square;
 export import :board;
 export import :text_display;
-export import :property_info;
 
 // Non-property squares and random events 
 export import :non_property;
@@ -29,3 +28,6 @@ export import :property;
 export import :academic_building;
 export import :residence;
 export import :gym;
+export import :monopoly_block;
+export import :auction;
+export import :trade;

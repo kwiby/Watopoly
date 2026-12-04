@@ -12,7 +12,7 @@ using namespace std;
 
 // Constructor
 AcademicBuilding::AcademicBuilding(string name, int index, int price,
-                                   int improvCost, const vector<int> &tuitionTable, MonopolyBlock *block) : Property{name, index, price}, block{block}, improvements{0},
+                                   int improvCost, const vector<int> &tuitionTable, shared_ptr<MonopolyBlock> block) : Property{name, index, price}, block{block}, improvements{0},
                                                                                                             improvCost{improvCost}, tuitionTable(tuitionTable) {}
 
 bool AcademicBuilding::hasMonopoly() const
@@ -75,6 +75,11 @@ bool AcademicBuilding::mortgage()
     return Property::mortgage();
 }
 
+bool AcademicBuilding::isImprovable() const
+{
+    return true;
+}
+
 // Getters
 int AcademicBuilding::getImprovements() const
 {
@@ -88,7 +93,7 @@ int AcademicBuilding::getImprovementsCost() const
 
 MonopolyBlock *AcademicBuilding::getBlock() const
 {
-    return block;
+    return block.get();
 }
 
 // Setter

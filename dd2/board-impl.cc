@@ -17,11 +17,16 @@ namespace {
 }
 
 // Basic Constructor
-// createProperty() is implemented by the Property part.
 Board::Board() {
+    vector<unique_ptr<Property>> properties = createProperties(); // In board order.
+    size_t next = 0;
+
     for (int i = 0; i < NUM_SQUARES; i++) {
-        const PropertyInfo* info = findPropertyInfo(i);
-        squares.push_back(info ? createProperty(*info) : createNonProperty(i));
+        if (next < properties.size() && properties[next]->getIndex() == i) {
+            squares.push_back(std::move(properties[next++]));
+        } else {
+            squares.push_back(createNonProperty(i));
+        }
     }
 }
 
