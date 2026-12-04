@@ -13,7 +13,7 @@ export class MonopolyBlock;
 // AcademicBuilding IS-A Property: it inherits owner, price, and mortgage handling.
 export class AcademicBuilding: public Property {
 
-    shared_ptr<MonopolyBlock> block; // Shared by all the buildings of the block (the last one deletes it)
+    shared_ptr<MonopolyBlock> block; // Shared by all the buildings of the block (the last one destroys it)
     int improvements;          // 0 to 5 (1-4 are bathrooms, 5 is the cafetria)
     int improvCost;            // Cost to buy one improvement (sell price is half)
     vector<int> tuitionTable;  // Tuition indexed by improvement level (always size 6)
