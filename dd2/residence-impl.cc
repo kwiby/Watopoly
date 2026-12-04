@@ -1,9 +1,9 @@
 module watopoly;
+import <string>;
 import :residence;
 import :player;
 import :game;
 
-import <string>;
 
 using namespace std;
 

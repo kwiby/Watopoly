@@ -1,12 +1,12 @@
 export module watopoly:text_display;
 
-import observer;
-import :board;
-
 import <iostream>;
 import <string>;
 import <array>;
 import <vector>;
+import observer;
+import :board;
+
 
 using namespace std;
 
