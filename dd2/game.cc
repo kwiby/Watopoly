@@ -37,6 +37,7 @@ export class Game {
 
     // Helper Functions
     void resolveRoll(const pair<int, int>& roll);
+    void setup(); // Only used in run() for initial game setup.
 
     public:
         // Basic Constructor

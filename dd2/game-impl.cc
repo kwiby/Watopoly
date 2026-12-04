@@ -13,9 +13,9 @@ using namespace std;
 
 // Basic Constructor
 Game::Game(const Config &config) : config{config},
-                                   rng{config.seed},
+                                   rng{config.getSeed()},
                                    board{make_unique<Board>()},
-                                   dice{make_unique<Dice>(rng, config.isInTestMode)},
+                                   dice{make_unique<Dice>(rng, config.getIsTesting())},
                                    bank{make_unique<Bank>()},
                                    timsCupPool{make_unique<TimsCupPool>()},
                                    curPlayer{nullptr},
@@ -36,11 +36,75 @@ bool Game::isGameOver() const
 }
 
 // Game Flow Methods
-void Game::run()
-{
-    while (!isGameOver())
-    {
-        // TODO
+void Game::setup() {
+    if (!config.getLoadFile().empty()) { // A save file is available to load (overwrites the values by constructor).
+        GameSerializer::load(*this, config.getLoadFile());
+    } else { // No save file to load, completely fresh game state.
+        int numPlayers;
+
+        // Get # players
+        while (true) {
+            cout << "Enter the # of players (2-6): ";
+
+            if (cin >> numPlayers && numPlayers >= 2 && numPlayers <= 6) {
+                break;
+            } else if (cin.eof()) {
+                return;
+            } else {
+                cin.clear();
+                string discardStr;
+                getline(cin, discardStr); // Discard the whole line if not a valid int input.
+            }
+        }
+
+        cout << endl;
+
+        // Get players' info
+        const string validPieces = "GBDPS$LT";
+        string usedPieces;
+        for (int i = 0; i < numPlayers; i++) {
+            string name;
+            char piece;
+
+            // Get player name
+            cout << "Enter the name of Player " << i + 1 << ": ";
+            if (!(cin >> name)) return;
+
+            // Get player piece
+            while (true) {
+                cout << "Enter the piece for Player " << i + 1 << " (" << validPieces << "): ";
+
+                string tempLine;
+                if (!(cin >> tempLine)) return;
+
+                if (tempLine.length() != 1) {
+                    cout << "Enter exactly 1 character!" << endl;
+                } else if (validPieces.find(tempLine[0]) == string::npos) { // string::npos indicates players NOT found.
+                    cout << "Invalid piece!" << endl;
+                } else if (usedPieces.find(tempLine[0]) != string::npos) {
+                    cout << "Piece already taken!" << endl;
+                } else {
+                    piece = tempLine[0];
+                    usedPieces += piece;
+
+                    break;
+                }
+            }
+
+            players.emplace_back(make_unique<Player>(name, piece));
+        }
+
+        curPlayer = players.front().get();
+
+        cout << endl;
+    }
+}
+
+void Game::run() {
+    setup();
+
+    while (!isGameOver()) {
+        cout << "+--===-{ " << curPlayer->name << "'s Turn' }-===--+"
     }
 }
 
