@@ -1,7 +1,7 @@
-export module player;
+export module watopoly:player;
 
 import payee;
-import property;
+import :property;
 
 import <string>;
 import <vector>;

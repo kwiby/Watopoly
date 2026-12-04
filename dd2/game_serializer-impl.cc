@@ -1,4 +1,4 @@
-module game;
+module watopoly;
 
 import property;
 import academic_building;

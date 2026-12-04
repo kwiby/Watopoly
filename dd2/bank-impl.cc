@@ -1,4 +1,5 @@
-module bank;
+module watopoly;
+
 
 using namespace std;
 

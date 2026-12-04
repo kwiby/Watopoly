@@ -1,4 +1,4 @@
-module player;
+module watopoly;
 
 using namespace std;
 

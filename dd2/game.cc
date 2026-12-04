@@ -1,13 +1,12 @@
-export module game;
+export module watopoly:game;
 
-import game_serializer;
 import config;
 import command_interpreter;
-import board;
+import :board;
 import dice;
-import bank;
+import :bank;
 import tims_cup_pool;
-import player;
+import :player;
 import payee;
 
 import <memory>;
