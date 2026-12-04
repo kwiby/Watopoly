@@ -1,8 +1,8 @@
 module watopoly;
 
+import <random>;
 import tims_cup_pool;
 
-import <random>;
 
 using namespace std;
 

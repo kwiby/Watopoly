@@ -1,12 +1,12 @@
 module watopoly;
-import :property;
-import :player;
-import :game;
-
 import <string>;
 import <vector>;
 import <memory>;
 import <map>;
+import :property;
+import :player;
+import :game;
+
 
 using namespace std;
 

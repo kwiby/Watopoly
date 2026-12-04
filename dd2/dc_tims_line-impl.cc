@@ -1,8 +1,8 @@
 module watopoly;
 
+import <iostream>;
 import tims_cup_pool;
 
-import <iostream>;
 
 using namespace std;
 

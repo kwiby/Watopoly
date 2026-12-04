@@ -1,9 +1,9 @@
 export module watopoly:non_property;
 
-import :square;
-
 import <string>;
 import <memory>;
+import :square;
+
 
 using namespace std;
 

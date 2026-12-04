@@ -1,8 +1,8 @@
 module watopoly;
 
+import <algorithm>;
 import observer;
 
-import <algorithm>;
 
 using namespace std;
 

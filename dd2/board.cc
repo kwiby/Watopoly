@@ -1,12 +1,12 @@
 export module watopoly:board;
 
+import <vector>;
+import <memory>;
+import <string>;
 import subject;
 import observer;
 import :square;
 
-import <vector>;
-import <memory>;
-import <string>;
 
 using namespace std;
 

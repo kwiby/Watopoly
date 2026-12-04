@@ -3,9 +3,10 @@ export module watopoly:command_interpreter;
 import <string>;
 import <vector>;
 
-import :game;
 
 using namespace std;
+
+export class Game;
 
 export class CommandInterpreter {
     public:

@@ -1,5 +1,10 @@
 export module watopoly:game;
 
+import <memory>;
+import <vector>;
+import <random>;
+import <utility>;
+import <string>;
 import config;
 import :command_interpreter;
 import :board;
@@ -9,11 +14,6 @@ import tims_cup_pool;
 import :player;
 import payee;
 
-import <memory>;
-import <vector>;
-import <random>;
-import <utility>;
-import <string>;
 
 using namespace std;
 
@@ -63,11 +63,8 @@ public:
     // Financial Methods
     void handleBankruptcy(Player &player, Payee &payee);
     void transferAssets(Player &player, Payee &payee);
-<<<<<<< HEAD
-    bool charge(Player &player, Payee &payee, int amount);
 
-    // Getters
-    bool getCanRoll() const;
+    bool charge(Player &player, Payee &payee, int amount);
 
     // Property Methods (used by the Property classes and the property commands)
     bool offerPurchase(Player &player, Property &property); // Returns true if the player bought it.
@@ -87,12 +84,10 @@ public:
     // assets / all commands
     void printAssets(const Player &player) const;
     void printAllAssets() const;
-=======
-    bool charge(Player &player, Payee &payee, int amount);
 
     // Getters
     bool getCanRoll() const;
->>>>>>> a8f73cc788c6251a3fd41d425cd3055aeb43b289
+
 };
 
 export class GameSerializer

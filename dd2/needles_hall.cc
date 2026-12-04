@@ -1,10 +1,10 @@
 export module watopoly:needles_hall;
 
+import <vector>;
+import <memory>;
 import :random_event_square;
 import :random_event;
 
-import <vector>;
-import <memory>;
 
 using namespace std;
 

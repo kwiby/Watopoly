@@ -1,13 +1,13 @@
 module watopoly;
 
-import :property;
-import :academic_building;
-
 import <memory>;
 import <fstream>;
 import <stdexcept>;
 import <string>;
 import <vector>;
+import :property;
+import :academic_building;
+
 
 using namespace std;
 
