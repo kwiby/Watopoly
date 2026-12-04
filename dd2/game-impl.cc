@@ -140,9 +140,10 @@ void Game::run() {
 void Game::nextTurn() {
     if (players.empty()) return;
 
+    // Get next non-bankrupt player.
     for (int i = 0; i < players.size(); i++) {
         if (players[i].get() == curPlayer) {
-            for (int j = 1; j <= players.size(); j++) {
+            for (int j = 1; j < players.size(); j++) {
                 Player* candidate = players[(i + j) % players.size()].get();
 
                 if (!candidate->getIsBankrupt()) {
@@ -217,7 +218,37 @@ void Game::removeBankruptPlayers() {
 }
 
 void Game::resolveTimsRoll(const pair<int, int>& roll) {
-    // TODO
+    canRoll = false;
+
+    // Player successfully rolls doubles to escape Tims
+    if (roll.first == roll.second) {
+        cout << curPlayer->getName() << " escaped Tims by rolling doubles!" << endl;
+
+        curPlayer->setInTims(false);
+        curPlayer->setNumTurnsInTims(0);
+
+        moveAndResolve(*curPlayer, lastRoll);
+        return;
+    }
+
+    // Player failed to roll doubles
+    int numTurns = curPlayer->getNumTurnsInTims() + 1;
+    curPlayer->setNumTurnsInTims(numTurns);
+
+    if (numTurns < 3) {
+        cout << curPlayer->getName() << " remains in Tims!" << endl;
+        return;
+    }
+
+    // Player failed to roll doubles 3 times.
+    cout << curPlayer->getName() << " must pay $50 to leave Tims!" << endl;
+
+    if (!charge(*curPlayer, *bank, 50)) return;
+
+    curPlayer->setInTims(false);
+    curPlayer->setNumTurnsInTims(0);
+
+    moveAndResolve(*curPlayer, lastRoll);
 }
 
 void Game::resolveRoll(const pair<int, int> &roll) {
@@ -261,14 +292,9 @@ void Game::sendToTims(Player &player)
     }
 }
 
-void Game::moveAndResolve(Player &player, int numSquares)
-{
-    int oldPos = player.getPos();
-    int newPos = (oldPos + numSquares) % 40;
-    if (newPos < 0)
-        newPos += 40;
-
-    // TODO
+void Game::moveAndResolve(Player &player, int numSquares) {
+    int newPos = board->movePlayer(player, numSquares);
+    board->squareAt(newPos)->landOn(player, *this);
 }
 
 int Game::liquidationValue(const Player &player) const
