@@ -1,6 +1,6 @@
-module game;
+module watopoly;
 
-import property;
+import :property;
 
 import <memory>;
 import <sstream>;

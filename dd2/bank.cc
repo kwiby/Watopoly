@@ -1,7 +1,7 @@
-export module bank;
+export module watopoly:bank;
 
 import payee;
-import property;
+import :property;
 
 using namespace std;
 

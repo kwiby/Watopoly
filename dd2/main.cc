@@ -1,5 +1,5 @@
 import config;
-import game;
+import watopoly;
 
 using namespace std;
 

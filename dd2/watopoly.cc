@@ -22,11 +22,10 @@ export import :move_event;
 export import :money_event;
 export import :cup_event;
 
-// TODO (after merging): add the partitions of the other parts, e.g.
-// export import :player;
-// export import :game;
-// export import :bank;
-// export import :property;
-// export import :academic_building;
-// export import :residence;
-// export import :gym;
+export import :player;
+export import :game;
+export import :bank;
+export import :property;
+export import :academic_building;
+export import :residence;
+export import :gym;
