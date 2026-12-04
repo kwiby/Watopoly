@@ -1,11 +1,13 @@
 module game;
 
 import property;
+import academic_building;
 
 import <memory>;
-import <sstream>;
 import <fstream>;
 import <stdexcept>;
+import <string>;
+import <vector>;
 
 using namespace std;
 
@@ -48,7 +50,7 @@ void GameSerializer::save(const Game& game, const string& file) {
     }
 
     // Save properties
-    for (const Property* property : game.board->getProperties()) { // TODO Make sure that properties are ordered properly
+    for (const Property* property : game.board->getProperties()) {
         ofs << property->getName() << " ";
 
         if (property->getOwner() == nullptr) { // nullptr => Owned by bank (no player has purchased).
@@ -57,7 +59,12 @@ void GameSerializer::save(const Game& game, const string& file) {
             ofs << property->getOwner()->getName();
         }
 
-        ofs << " " << (property->isMortgaged() ? -1 : property->getImprovements()) << endl;
+        const auto* academic = dynamic_cast<const AcademicBuilding*>(property);
+        if (academic == nullptr) {
+            ofs << " 0" << endl;
+        } else {
+            ofs << " " << (property->isMortgaged() ? -1 : property->getImprovements()) << endl;
+        }
     }
 
     if (!ofs) throw runtime_error{"Failed to write save file!"};
@@ -114,8 +121,77 @@ void GameSerializer::load(Game& game, const string& file) {
         game.players.emplace_back(make_unique<Player>(name, piece, money, pos, isInTims, turnsInTims, numTimsCups));
     }
 
+    game.timsCupPool->setCount(4 - totalTimsCups); // 4 => Max Tims Cups allowed.
     game.curPlayer = game.players.front().get();
 
     // Load property data
+    vector<Property*> properties = game.board->getProperties();
     
+    for (Property* property : properties) {
+        string name;
+        string ownerName;
+        int improvements;
+
+        if (!(ifs >> name >> ownerName >> improvements)) {
+            throw runtime_error{"Invalid property data!"};
+        }
+
+        // Validate property name and order
+        if (name != property->getName()) {
+            throw runtime_error{"Invalid property name!"};
+        }
+
+        // Set property owner
+        if (ownerName != "BANK") {
+            Player* owner = nullptr;
+
+            for (const auto& player : game.players) {
+                if (player->getName() == ownerName) {
+                    owner = player.get();
+                    break;
+                }
+            }
+
+            if (owner == nullptr) {
+                throw runtime_error{"Invalid property owner!"};
+            }
+
+            property->setOwner(owner);
+            owner->addProperty(property);
+        }
+
+        // Set mortgage/improvements
+        auto* academic = dynamic_cast<AcademicBuilding*>(property);
+
+        if (improvements < -1 || improvements > 5) {
+            throw runtime_error{"Invalid improvements!"};
+        }
+
+        if (ownerName == "BANK" && improvements != 0) {
+            throw runtime_error{"Invalid unowned property state!"};
+        }
+
+        if (academic == nullptr && improvements != 0) {
+            throw runtime_error{"Invalid non-academic property state!"};
+        }
+
+        if (improvements == -1) {
+            if (!property->mortgage()) {
+                throw runtime_error{"Invalid mortgage state!"};
+            }
+
+            // Reverse mortgage payment because the saved balance already accounts for the mortgage.
+            property->getOwner()->pay(property->getPrice() / 2);
+        } else if (academic != nullptr) {
+            academic->setImprovements(improvements);
+        }
+    }
+
+    for (Property* property : properties) {
+        auto* academic = dynamic_cast<AcademicBuilding*>(property);
+
+        if (academic && academic->getImprovements() > 0 && !academic->hasMonopoly()) {
+            throw runtime_error{"Improved building is not in a monopoly!"};
+        }
+    }
 }

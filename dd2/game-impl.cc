@@ -104,7 +104,7 @@ void Game::run() {
     setup();
 
     while (!isGameOver()) {
-        cout << "+--===-{ " << curPlayer->name << "'s Turn' }-===--+"
+        cout << "+--===-{ " << curPlayer->name << "'s Turn' }-===--+" << endl;
     }
 }
 
@@ -331,5 +331,4 @@ void Game::charge(Player &player, Payee &payee, int amount)
 
     player.pay(amount);
     payee.receive(amount);
-
 }

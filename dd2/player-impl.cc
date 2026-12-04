@@ -34,7 +34,7 @@ void Player::pay(int amount) {
     money -= amount;
 }
 
-int Player::getNetWorth() const {
+/*int Player::getNetWorth() const {
     int netWorth = money;
 
     for (const Property* property : properties) {
@@ -42,7 +42,7 @@ int Player::getNetWorth() const {
     }
 
     return netWorth;
-}
+}*/
 
 // Tims Cup Methods
 void Player::addTimsCup() {
