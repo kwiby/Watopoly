@@ -242,7 +242,7 @@ void Game::removeBankruptPlayers() {
         } else {
             it++;
         }
-    } // TODO Validate/check this function
+    }
 }
 
 void Game::resolveTimsRoll(const pair<int, int>& roll) {
