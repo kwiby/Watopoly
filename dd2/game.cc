@@ -19,6 +19,7 @@ using namespace std;
 
 export class Game {
     friend class GameSerializer;
+    friend class CommandInterpreter;
 
     Config config;
     default_random_engine rng;
@@ -33,10 +34,14 @@ export class Game {
 
     int doublesCount; // Keeps track of the # of consecutive doubles rolled for the current player.
     int lastRoll; // The value of the last roll by a player (-1 => Not set yet).
+    bool canRoll;
 
     // Helper Functions
     void resolveRoll(const pair<int, int>& roll);
     void setup(); // Only used in run() for initial game setup.
+    void handleRoll();
+    void removeBankruptPlayers();
+    void resolveTimsRoll(const pair<int, int>& roll);
 
     public:
         // Basic Constructor
@@ -57,7 +62,10 @@ export class Game {
         // Financial Methods
         void handleBankruptcy(Player& player, Payee& payee);
         void transferAssets(Player& player, Payee& payee);
-        void charge(Player& player, Payee& payee, int amount);
+        bool charge(Player& player, Payee& payee, int amount);
+
+        // Getters
+        bool getCanRoll() const;
 };
 
 export class GameSerializer {

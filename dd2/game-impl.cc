@@ -8,21 +8,23 @@ import :game;
 import :player;
 import :property;
 import :academic_building;
+import :command_interpreter;
 
 using namespace std;
 
 // Basic Constructor
-Game::Game(const Config &config) : config{config},
-                                   rng{config.getSeed()},
-                                   board{make_unique<Board>()},
-                                   dice{make_unique<Dice>(rng, config.getIsTesting())},
-                                   bank{make_unique<Bank>()},
-                                   timsCupPool{make_unique<TimsCupPool>()},
-                                   curPlayer{nullptr},
-                                   doublesCount{0},
-                                   lastRoll{-1} // No last dice roll available yet.
-{
-}
+Game::Game(const Config &config):
+    config{config},
+    rng{config.getSeed()},
+    board{make_unique<Board>()},
+    dice{make_unique<Dice>(rng, config.getIsTesting())},
+    bank{make_unique<Bank>()},
+    timsCupPool{make_unique<TimsCupPool>()},
+    curPlayer{nullptr},
+    doublesCount{0},
+    lastRoll{-1}, // No last dice roll available yet.
+    canRoll{true}
+{}
 
 // Game State Methods
 int Game::getLastRoll() const
@@ -92,6 +94,7 @@ void Game::setup() {
             }
 
             players.emplace_back(make_unique<Player>(name, piece));
+            board->addPlayer(players.back().get());
         }
 
         curPlayer = players.front().get();
@@ -103,49 +106,146 @@ void Game::setup() {
 void Game::run() {
     setup();
 
+    if (!cin || curPlayer == nullptr) return;
+
+    // Discard remaining newlines from setup()
+    if (config.getLoadFile().empty()) {
+        string discardStr;
+        getline(cin, discardStr);
+    }
+
+    CommandInterpreter cmdInterp;
+
+    cout << *board << endl;
+
     while (!isGameOver()) {
-        cout << "+--===-{ " << curPlayer->name << "'s Turn' }-===--+" << endl;
+        cout << "+--===-{ " << curPlayer->getName() << "'s Turn }-===--+" << endl;
+        cout << "> ";
+
+        CommandInterpreter::Command cmd = cmdInterp.parse();
+        if (!cin) return;
+        cmdInterp.execute(*this, *curPlayer, cmd);
+        if (!cin) return;
+
+        removeBankruptPlayers();
+
+        cout << *board << endl;
+    }
+
+    if (players.size() == 1) {
+        cout << players.front()->getName() << " wins Watopoly!!!" << endl;
     }
 }
 
-void Game::nextTurn()
-{
-    if (players.empty())
-        return;
+void Game::nextTurn() {
+    if (players.empty()) return;
 
-    for (int i = 0; i < players.size(); i++)
-    {
-        if (players[i].get() == curPlayer)
-        {
-            curPlayer = players[(i + 1) % players.size()].get();
-            doublesCount = 0;
-            lastRoll = -1;
+    for (int i = 0; i < players.size(); i++) {
+        if (players[i].get() == curPlayer) {
+            for (int j = 1; j <= players.size(); j++) {
+                Player* candidate = players[(i + j) % players.size()].get();
+
+                if (!candidate->getIsBankrupt()) {
+                    curPlayer = candidate;
+
+                    doublesCount = 0;
+                    lastRoll = -1;
+                    canRoll = true;
+
+                    return;
+                }
+            }
 
             return;
         }
     }
 }
 
-void Game::resolveRoll(const pair<int, int> &roll)
-{
+void Game::handleRoll(const vector<string>& args) {
+    if (!canRoll) {
+        cout << "You can't roll!" << endl;
+        return;
+    }
+
+    pair<int, int> roll;
+
+    if (args.empty()) {
+        roll = dice->roll();
+    } else if (config.getIsTesting() && args.size() == 2) {
+        int die1, die2;
+        char extra;
+
+        istringstream iss1{args[0]};
+        istringstream iss2{args[1]};
+
+        if (!(iss1 >> die1) || (iss1 >> extra) ||
+            !(iss2 >> die2) || (iss2 >> extra) ||
+            die1 < 0 || die2 < 0)
+        {
+            cout << "Invalid dice values!" << endl;
+            return;
+        }
+
+        roll = dice->roll(die1, die2);
+    } else {
+        cout << "Invalid roll command!" << endl;
+        return;
+    }
+
+    cout << "Rolled " << roll.first << " and " << roll.second << endl;
+    resolveRoll(roll);
+}
+
+void Game::removeBankruptPlayers() {
+    // Find the next non-bankrupt player before removing anyone
+    if (curPlayer != nullptr && curPlayer->getIsBankrupt()) {
+        nextTurn();
+
+        if (curPlayer->getIsBankrupt()) {
+            curPlayer = nullptr;
+        }
+    }
+
+    // Remove all bankrupt players.
+    for (auto it = players.begin(); it != players.end();) {
+        if ((*it)->getIsBankrupt()) {
+            it = players.erase(it);
+        } else {
+            it++;
+        }
+    } // TODO Validate/check this function
+}
+
+void Game::resolveTimsRoll(const pair<int, int>& roll) {
+    // TODO
+}
+
+void Game::resolveRoll(const pair<int, int> &roll) {
     lastRoll = roll.first + roll.second;
 
-    if (dice->isDoubles())
-    {
-        doublesCount++;
+    if (curPlayer->getIsInTims()) {
+        resolveTimsRoll(roll);
+        return;
     }
-    else
-    {
+
+    if (dice->isDoubles()) {
+        doublesCount++;
+    } else {
         doublesCount = 0;
     }
 
-    if (doublesCount == 3)
-    {
+    if (doublesCount == 3) {
         sendToTims(*curPlayer);
         return;
     }
 
+    canRoll = dice->isDoubles();
+
     moveAndResolve(*curPlayer, lastRoll);
+
+    if (curPlayer->getIsInTims() || curPlayer->getIsBankrupt()) {
+        canRoll = false;
+    }
 }
 
 // Movement Methods
@@ -155,7 +255,10 @@ void Game::sendToTims(Player &player)
     player.setInTims(true);
     player.setNumTurnsInTims(0);
 
-    doublesCount = 0;
+    if (&player == curPlayer) {
+        doublesCount = 0;
+        canRoll = false;
+    }
 }
 
 void Game::moveAndResolve(Player &player, int numSquares)
@@ -210,21 +313,23 @@ void Game::transferAssets(Player &player, Payee &payee)
         creditor->receive(player.getMoney());
         player.setMoney(0);
 
-        while (player.getNumTimsCups() > 0)
-        {
-            player.useTimsCup();
+        while (player.removeTimsCup()) {
             creditor->addTimsCup();
         }
 
-        for (Property *prop : properties)
-        {
+        // Transfer all properties
+        for (Property *prop : properties) {
             player.removeProperty(prop);
             prop->setOwner(creditor);
             creditor->addProperty(prop);
+        }
 
-            if (prop->isMortgaged())
-            {
+        // Handle fees for receiving mortgaged properties
+        for (Property* prop : properties) {
+            if (prop->isMortgaged() && prop->getOwner() == creditor) {
                 receiveMortgaged(*creditor, *prop);
+
+                if (!cin || creditor->getIsBankrupt()) return;
             }
         }
 
@@ -237,9 +342,8 @@ void Game::transferAssets(Player &player, Payee &payee)
     player.setMoney(0);
     timsCupPool->destroy(player.getNumTimsCups());
 
-    while (player.getNumTimsCups() > 0)
-    {
-        player.useTimsCup();
+    while (player.getNumTimsCups() > 0) {
+        player.removeTimsCup();
     }
 
     for (Property *prop : properties)
@@ -257,78 +361,48 @@ void Game::transferAssets(Player &player, Payee &payee)
     for (Property *prop : properties)
     {
         auctionProperty(*prop);
+        if (!cin) return;
     }
 }
 
-void Game::charge(Player &player, Payee &payee, int amount)
-{
-    if (player.getMoney() >= amount)
-    {
-        player.pay(amount);
-        payee.receive(amount);
-        return;
-    }
+bool Game::charge(Player &player, Payee &payee, int amount) {
+    if (!cin || player.getIsBankrupt()) return false;
 
-    cout << player.getName() << " owes $" << amount << " but only has $"
-         << player.getMoney() << "." << endl;
-    cout << "Raise the money (mortgage, improve <property> sell, trade) or type bankrupt." << endl;
+    if (player.getMoney() < amount) {
+        cout << player.getName() << " owes $" << amount << " but only has $" << player.getMoney() << "." << endl;
+        cout << "Raise the money (mortgage, improve <property> sell, trade) or type bankrupt." << endl;
 
-    while (player.getMoney() < amount)
-    {
-        cout << "> ";
+        CommandInterpreter cmdInterp{CommandInterpreter::InputMode::InDebt};
 
-        string line;
-        if (!getline(cin, line))
-            return; // End of input: stop.
+        while (player.getMoney() < amount) {
+            cout << "> ";
 
-        istringstream iss{line};
-        string cmd;
-        iss >> cmd;
+            CommandInterpreter::Command cmd = cmdInterp.parse();
+            if (!cin) return false;
 
-        vector<string> args;
-        string arg;
-        while (iss >> arg)
-            args.push_back(arg);
-
-        if (cmd == "bankrupt")
-        {
-
-            if (liquidationValue(player) >= amount)
-            {
-                cout << "You can still raise enough money, so you cannot declare bankruptcy." << endl;
+            if (cmd.cmdType == CommandInterpreter::CommandType::Bankrupt) {
+                if (!cmd.args.empty()) {
+                    cout << "Usage: bankrupt" << endl;
+                } else if (liquidationValue(player) >= amount) {
+                    cout << "You can still raise enough money!" << endl;
+                } else {
+                    handleBankruptcy(player, payee);
+                    return false;
+                }
+            } else {
+                cmdInterp.execute(*this, player, cmd);
+                if (!cin || player.getIsBankrupt()) return false;
             }
-            else
-            {
-                handleBankruptcy(player, payee);
-                return;
-            }
-        }
-        else if (cmd == "mortgage" && args.size() == 1)
-        {
-            mortgageProperty(player, args[0]);
-        }
-        else if (cmd == "improve" && args.size() == 2)
-        {
-            improveProperty(player, args[0], args[1]);
-        }
-        else if (cmd == "trade")
-        {
-            tradeProperty(player, args);
-        }
-        else if (cmd == "assets")
-        {
-            printAssets(player);
-        }
-        else if (cmd == "all")
-        {
-            printAllAssets();
-        }
-        else
-        {
-            cout << "Invalid command! You still need $" << amount - player.getMoney() << " or you must declare bankruptcy." << endl;
         }
     }
 
     player.pay(amount);
     payee.receive(amount);
+
+    return true;
+}
+
+// Getters
+bool Game::getCanRoll() const {
+    return canRoll;
 }
